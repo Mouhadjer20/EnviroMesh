@@ -55,8 +55,8 @@ done
 echo -e "\n${CYAN}${BOLD}[Step 1/5] Select Deployment Target${NC}"
 echo -e "Which device are you configuring right now?"
 echo -e "  ${BOLD}[1] RPi 2 — Core Server${NC} (Central Broker, TimescaleDB, FastAPI, Dashboard, Nginx)"
-echo -e "  ${BOLD}[2] RPi 1 — Gateway 1${NC}   (GW01 - 10.1.64.221: Field Ingestion Broker, SQLite Queue)"
-echo -e "  ${BOLD}[3] RPi 1 — Gateway 2${NC}   (GW02 - 10.1.67.227: Secondary Field Ingestion Broker)"
+echo -e "  ${BOLD}[2] RPi 1 — Gateway 1${NC}   (GW01 - 10.1.67.227: Field Ingestion Broker, SQLite Queue)"
+echo -e "  ${BOLD}[3] RPi 1 — Gateway 2${NC}   (GW02 - 10.1.64.221: Secondary Field Ingestion Broker)"
 echo -e "  ${BOLD}[4] Unified / Single-Device${NC} (Runs both Gateway & Core on this machine — demo/dev)"
 
 if [ -n "${TARGET_ARG}" ]; then
@@ -117,11 +117,11 @@ set_env_var() {
 # Apply target-specific profile defaults to root .env
 if [ "${TARGET}" = "gw1" ]; then
     set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "GW01"
-    set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "10.1.64.221"
+    set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "10.1.67.227"
     set_env_var "${TARGET_ENV_FILE}" "ENABLE_LORA" "true"
 elif [ "${TARGET}" = "gw2" ]; then
     set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "GW02"
-    set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "10.1.67.227"
+    set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "10.1.64.221"
     set_env_var "${TARGET_ENV_FILE}" "ENABLE_LORA" "false"
 fi
 
@@ -159,8 +159,8 @@ if [ "${CUSTOMIZE_ENV}" = true ]; then
         custom_gw_id="${custom_gw_id:-GW01}"
         set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "${custom_gw_id}"
 
-        read -r -p "Enter Gateway LAN IP [10.1.64.221]: " custom_gw_ip
-        custom_gw_ip="${custom_gw_ip:-10.1.64.221}"
+        read -r -p "Enter Gateway LAN IP [10.1.67.227]: " custom_gw_ip
+        custom_gw_ip="${custom_gw_ip:-10.1.67.227}"
         set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "${custom_gw_ip}"
 
         read -r -p "Enter RPi 2 (Core Server) IP address [10.1.66.144]: " custom_core_ip
@@ -176,8 +176,8 @@ if [ "${CUSTOMIZE_ENV}" = true ]; then
         custom_gw_id="${custom_gw_id:-GW02}"
         set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "${custom_gw_id}"
 
-        read -r -p "Enter Gateway LAN IP [10.1.67.227]: " custom_gw_ip
-        custom_gw_ip="${custom_gw_ip:-10.1.67.227}"
+        read -r -p "Enter Gateway LAN IP [10.1.64.221]: " custom_gw_ip
+        custom_gw_ip="${custom_gw_ip:-10.1.64.221}"
         set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "${custom_gw_ip}"
 
         read -r -p "Enter RPi 2 (Core Server) IP address [10.1.66.144]: " custom_core_ip
