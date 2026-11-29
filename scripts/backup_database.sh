@@ -14,6 +14,17 @@ CORE_DIR="$(cd "${SCRIPT_DIR}/../raspberry_pi/core" && pwd)"
 BACKUP_DIR="${CORE_DIR}/backups"
 RETENTION_DAYS=7
 
+# ---------------------------------------------------------------------------
+# Docker Compose compatibility: v2 plugin or v1 standalone.
+# ---------------------------------------------------------------------------
+if docker compose version >/dev/null 2>&1; then
+    DC="docker compose"
+elif command -v docker-compose >/dev/null 2>&1; then
+    DC="docker-compose"
+else
+    echo "ERROR: Docker Compose is not installed." >&2; exit 1
+fi
+
 mkdir -p "${BACKUP_DIR}"
 
 TIMESTAMP=$(date -u +"%Y%m%d_%H%M%SZ")
@@ -33,7 +44,7 @@ source "${CORE_DIR}/.env"
 set +a
 
 # Execute pg_dump from inside container and gzip stream
-docker compose -f "${CORE_DIR}/docker-compose.yml" exec -T timescaledb \
+$DC -f "${CORE_DIR}/docker-compose.yml" exec -T timescaledb \
     pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --clean --if-exists | gzip > "${BACKUP_FILE}"
 
 SIZE=$(ls -lh "${BACKUP_FILE}" | awk '{print $5}')

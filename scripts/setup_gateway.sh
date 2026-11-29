@@ -19,11 +19,16 @@ if ! command -v docker &> /dev/null; then
     echo "ERROR: Docker is not installed. Please install Docker first."
     exit 1
 fi
-if ! docker compose version &> /dev/null; then
-    echo "ERROR: Docker Compose plugin is not installed."
+if docker compose version &>/dev/null; then
+    DC="docker compose"
+    echo "  -> Docker and Docker Compose v2 plugin are available."
+elif command -v docker-compose &>/dev/null; then
+    DC="docker-compose"
+    echo "  -> Docker and Docker Compose v1 (standalone) are available."
+else
+    echo "ERROR: Docker Compose is not installed (neither v2 plugin nor standalone docker-compose)."
     exit 1
 fi
-echo "  -> Docker and Docker Compose are available."
 
 # 2. Check and Enable SPI
 echo "[2/6] Checking SPI hardware interface..."

@@ -25,6 +25,17 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${PROJECT_ROOT}"
 
+# ---------------------------------------------------------------------------
+# Docker Compose compatibility: support both v2 plugin and v1 standalone.
+# ---------------------------------------------------------------------------
+if docker compose version >/dev/null 2>&1; then
+    DC="docker compose"
+elif command -v docker-compose >/dev/null 2>&1; then
+    DC="docker-compose"
+else
+    DC="docker-compose"   # will error naturally when called
+fi
+
 echo -e "${BLUE}${BOLD}======================================================================${NC}"
 echo -e "${BLUE}${BOLD}     EnviroMesh — Raspberry Pi Setup & Installation Service           ${NC}"
 echo -e "${BLUE}${BOLD}======================================================================${NC}"
@@ -213,9 +224,11 @@ echo -e "\n${CYAN}${BOLD}[Step 3/5] Verifying Prerequisites & Hardware Interface
 if command -v docker >/dev/null 2>&1; then
     echo -e "  ✔ Docker is installed: $(command -v docker)"
     if docker compose version >/dev/null 2>&1; then
-        echo -e "  ✔ Docker Compose is available: $(docker compose version --short)"
+        echo -e "  ✔ Docker Compose v2 is available: $(docker compose version --short)"
+    elif command -v docker-compose >/dev/null 2>&1; then
+        echo -e "  ✔ Docker Compose v1 (standalone) is available: $(docker-compose version --short 2>/dev/null || docker-compose --version)"
     else
-        echo -e "  ✖ ${RED}Docker Compose plugin not detected.${NC}"
+        echo -e "  ✖ ${RED}Docker Compose not detected (neither plugin nor standalone).${NC}"
     fi
 else
     echo -e "  ✖ ${RED}Docker is not installed! Please install Docker Engine first.${NC}"
@@ -299,7 +312,7 @@ if [ "${AUTO_START}" = true ]; then
 
     elif [ "${TARGET}" = "core" ]; then
         cd "${PROJECT_ROOT}/raspberry_pi/core"
-        docker compose up -d --build
+        $DC up -d --build
         echo -e "\n${YELLOW}Provisioning EMQX authentication users...${NC}"
         sleep 5
         bash "${SCRIPT_DIR}/init_emqx_auth.sh" || true
@@ -310,7 +323,7 @@ if [ "${AUTO_START}" = true ]; then
 
     elif [ "${TARGET}" = "gateway" ] || [ "${TARGET}" = "gw1" ] || [ "${TARGET}" = "gw2" ]; then
         cd "${PROJECT_ROOT}/raspberry_pi/gateway"
-        docker compose up -d --build
+        $DC up -d --build
         echo -e "\n${YELLOW}Provisioning EMQX authentication users...${NC}"
         sleep 5
         bash "${SCRIPT_DIR}/init_emqx_auth.sh" || true
@@ -327,8 +340,8 @@ else
     if [ "${TARGET}" = "unified" ]; then
         echo -e "  ${CYAN}./scripts/docker_control.sh start${NC}"
     elif [ "${TARGET}" = "core" ]; then
-        echo -e "  ${CYAN}cd raspberry_pi/core && docker compose up -d${NC}"
+        echo -e "  ${CYAN}cd raspberry_pi/core && $DC up -d${NC}"
     elif [ "${TARGET}" = "gateway" ] || [ "${TARGET}" = "gw1" ] || [ "${TARGET}" = "gw2" ]; then
-        echo -e "  ${CYAN}cd raspberry_pi/gateway && docker compose up -d${NC}"
+        echo -e "  ${CYAN}cd raspberry_pi/gateway && $DC up -d${NC}"
     fi
 fi
