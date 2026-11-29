@@ -18,7 +18,7 @@ fi
 
 # Support both Unified setup and Standalone Core/Gateway setups
 LOCAL_PORT="${EMQX_LOCAL_DASHBOARD_PORT:-18083}"
-CORE_PORT="${EMQX_CORE_DASHBOARD_PORT:-18084}"
+CORE_PORT="${EMQX_CORE_DASHBOARD_PORT:-18083}"
 
 # If running on standalone Core Pi, the dashboard is typically on port 18083
 if [ -f "${PROJECT_ROOT}/raspberry_pi/core/.env" ] && [ ! -f "${PROJECT_ROOT}/.env" ]; then

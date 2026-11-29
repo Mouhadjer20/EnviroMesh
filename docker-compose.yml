@@ -55,7 +55,7 @@ services:
       EMQX_AUTHENTICATION__1__BACKEND: built_in_database
       EMQX_AUTHENTICATION__1__ENABLE: "${EMQX_AUTH_ENABLED:-true}"
       EMQX_AUTHORIZATION__NO_MATCH: "${EMQX_ACL_NO_MATCH:-deny}"
-      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-false}"
+      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-true}"
     ports:
       # Standard MQTT port (1883) — ESP32 nodes & simulator connect here
       - "${MQTT_LOCAL_BIND_IP:-0.0.0.0}:${MQTT_LOCAL_PORT:-1883}:1883"
@@ -134,7 +134,7 @@ services:
       dockerfile: Dockerfile
     container_name: enviromesh-gateway-2
     restart: unless-stopped
-    profiles: ["dual-gateway", "all"]
+    profiles: [ "dual-gateway", "all" ]
     depends_on:
       emqx-local:
         condition: service_healthy
@@ -194,15 +194,15 @@ services:
       EMQX_AUTHENTICATION__1__BACKEND: built_in_database
       EMQX_AUTHENTICATION__1__ENABLE: "${EMQX_AUTH_ENABLED:-true}"
       EMQX_AUTHORIZATION__NO_MATCH: "${EMQX_ACL_NO_MATCH:-deny}"
-      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-false}"
+      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-true}"
       EMQX_LISTENERS__SSL__DEFAULT__ENABLE: "${MQTT_TLS_ENABLED:-true}"
     ports:
       # MQTT over TLS port
       - "${MQTT_TLS_BIND_IP:-0.0.0.0}:${MQTT_TLS_PORT:-8883}:8883"
       # Plain MQTT for host debugging (mapped to port 1884 to avoid conflict with local broker)
       - "${MQTT_CORE_DEBUG_BIND_IP:-0.0.0.0}:${MQTT_CORE_DEBUG_PORT:-1884}:1883"
-      # Core EMQX dashboard (18084 to avoid conflict with local broker on 18083) — accessible across LAN (0.0.0.0)
-      - "${EMQX_CORE_DASHBOARD_BIND_IP:-0.0.0.0}:${EMQX_CORE_DASHBOARD_PORT:-18084}:18083"
+      # Core EMQX dashboard (18083 to avoid conflict with local broker on 18083) — accessible across LAN (0.0.0.0)
+      - "${EMQX_CORE_DASHBOARD_BIND_IP:-0.0.0.0}:${EMQX_CORE_DASHBOARD_PORT:-18083}:18083"
     volumes:
       - emqx_core_data:/opt/emqx/data
       - emqx_core_log:/opt/emqx/log
@@ -230,7 +230,7 @@ services:
       POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-enviromesh_secret_db_pass}"
       TZ: UTC
     ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      - "${DB_BIND_IP:-0.0.0.0}:${DB_PORT:-5432}:5432"
     volumes:
       - timescale_data:/var/lib/postgresql/data
       - ./raspberry_pi/core/database/migrations:/migrations:ro

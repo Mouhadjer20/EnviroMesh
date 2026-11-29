@@ -11,7 +11,7 @@ import os
 # Gateway identity (GW01 on .20 or GW02 on .30)
 # ---------------------------------------------------------------------------
 GATEWAY_ID: str = os.getenv("GATEWAY_ID", "GW01")
-GATEWAY_LAN_IP: str = os.getenv("GATEWAY_LAN_IP", "192.168.1.20")
+GATEWAY_LAN_IP: str = os.getenv("GATEWAY_LAN_IP", "10.1.67.227")
 
 # Hardware features (Gateway 1 has LoRa SX1278; Gateway 2 is Wi-Fi only)
 ENABLE_LORA: bool = os.getenv("ENABLE_LORA", "true").lower() in ("true", "1", "yes")
@@ -30,7 +30,7 @@ MQTT_LOCAL_PASSWORD: str = os.getenv("MQTT_LOCAL_PASSWORD", "gw_ingest_secret")
 # ---------------------------------------------------------------------------
 # Core EMQX broker (on RPi 2) — TLS enabled by default on port 8883
 # ---------------------------------------------------------------------------
-MQTT_CORE_HOST: str = os.getenv("MQTT_CORE_HOST", "192.168.1.5")
+MQTT_CORE_HOST: str = os.getenv("MQTT_CORE_HOST", "10.1.66.144")
 MQTT_CORE_PORT: int = int(os.getenv("MQTT_CORE_PORT", "8883"))
 MQTT_CORE_USE_TLS: bool = os.getenv("MQTT_CORE_USE_TLS", os.getenv("MQTT_TLS_ENABLED", "true")).lower() in ("true", "1", "yes")
 MQTT_CORE_USERNAME: str = os.getenv("MQTT_CORE_USERNAME", "gw_forwarder")

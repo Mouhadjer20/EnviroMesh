@@ -29,8 +29,8 @@ services:
     restart: unless-stopped
     environment:
       EMQX_NODE_NAME: "emqx@127.0.0.1"
-      EMQX_DASHBOARD__DEFAULT_USERNAME: "${EMQX_DASHBOARD_USERNAME}"
-      EMQX_DASHBOARD__DEFAULT_PASSWORD: "${EMQX_DASHBOARD_PASSWORD}"
+      EMQX_DASHBOARD__DEFAULT_USERNAME: "${EMQX_DASHBOARD_USERNAME:-admin}"
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: "${EMQX_DASHBOARD_PASSWORD:-admin123}"
       EMQX_NODE__COOKIE: "${EMQX_NODE_COOKIE}"
       EMQX_AUTHENTICATION__1__MECHANISM: password_based
       EMQX_AUTHENTICATION__1__BACKEND: built_in_database
@@ -77,7 +77,8 @@ services:
     volumes:
       - timescale_data:/var/lib/postgresql/data
       - ./database/migrations:/migrations:ro
-    # NOTE: no 'ports' entry — database is NOT accessible from the host or LAN.
+    ports:
+      - "${DB_BIND_IP:-0.0.0.0}:${DB_PORT:-5432}:5432"
     healthcheck:
       test:
         - CMD-SHELL
