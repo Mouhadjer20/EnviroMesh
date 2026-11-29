@@ -16,6 +16,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
+# ---------------------------------------------------------------------------
+# Docker Compose compatibility: v2 plugin or v1 standalone.
+# ---------------------------------------------------------------------------
+# shellcheck source=dc_compat.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dc_compat.sh"
+
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
@@ -71,7 +77,7 @@ cmd_start() {
         bash "${SCRIPT_DIR}/generate_certs.sh" >/dev/null 2>&1 || true
     fi
 
-    docker compose up -d --build --remove-orphans
+    dc up -d --build --remove-orphans
 
     # -- Initialize EMQX Authentication ---------------------------------------
     if [ -f "${SCRIPT_DIR}/init_emqx_auth.sh" ]; then
@@ -82,7 +88,7 @@ cmd_start() {
     fi
 
     # -- Health wait ---------------------------------------------------------
-    # docker compose up -d returns before containers are fully ready.
+    # dc up -d returns before containers are fully ready.
     # Poll /api/health through Nginx until backend responds (max 60s).
     local web_port="${WEB_PORT:-8080}"
     echo -e "\n${YELLOW}⏳ Waiting for backend to become healthy...${NC}"
@@ -103,7 +109,7 @@ cmd_start() {
     # ------------------------------------------------------------------------
 
     echo -e "\n${GREEN}✔ Unified services started! Current status:${NC}"
-    docker compose ps
+    dc ps
     echo -e "\nService endpoints:"
     echo -e "  • Web Dashboard & API Proxy: ${BLUE}http://localhost:${web_port}${NC}"
     echo -e "  • Gateway Local EMQX:        ${BLUE}localhost:1883${NC} (Field nodes & simulator)"
@@ -116,21 +122,21 @@ cmd_start() {
 cmd_stop() {
     check_docker
     echo -e "${YELLOW}Stopping EnviroMesh services...${NC}"
-    docker compose down
+    dc down
     echo -e "${GREEN}✔ All services stopped.${NC}"
 }
 
 cmd_restart() {
     check_docker
     echo -e "${BLUE}Restarting EnviroMesh services...${NC}"
-    docker compose restart
-    docker compose ps
+    dc restart
+    dc ps
 }
 
 cmd_status() {
     check_docker
     echo -e "${BLUE}=== EnviroMesh Container Status ===${NC}"
-    docker compose ps -a
+    dc ps -a
 }
 
 cmd_logs() {
@@ -138,17 +144,17 @@ cmd_logs() {
     local target="${1:-}"
     if [ -n "${target}" ]; then
         echo -e "${BLUE}Tailing logs for service: ${target}...${NC}"
-        docker compose logs -f "${target}"
+        dc logs -f "${target}"
     else
         echo -e "${BLUE}Tailing logs for all services (Ctrl+C to stop)...${NC}"
-        docker compose logs -f --tail=100
+        dc logs -f --tail=100
     fi
 }
 
 cmd_build() {
     check_docker
     echo -e "${BLUE}Building container images...${NC}"
-    docker compose build --pull
+    dc build --pull
     echo -e "${GREEN}✔ Build finished.${NC}"
 }
 
@@ -157,7 +163,7 @@ cmd_clean() {
     echo -e "${RED}WARNING: This will stop containers and delete database and EMQX persistent volumes!${NC}"
     read -r -p "Are you sure you want to delete all volumes? [y/N] " response
     if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; then
-        docker compose down -v --remove-orphans
+        dc down -v --remove-orphans
         echo -e "${GREEN}✔ Volumes and containers removed.${NC}"
     else
         echo -e "Clean cancelled."

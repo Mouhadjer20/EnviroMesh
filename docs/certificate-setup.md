@@ -64,7 +64,7 @@ From RPi 2 (or via SCP from your workstation):
 
 ```bash
 scp ./EnviroMesh/raspberry_pi/core/emqx/certs/ca.crt \
-    user@192.168.1.20:./EnviroMesh/raspberry_pi/gateway/certs/core-ca.crt
+    user@10.1.64.221:./EnviroMesh/raspberry_pi/gateway/certs/core-ca.crt
 ```
 
 Ensure permissions on RPi 1:

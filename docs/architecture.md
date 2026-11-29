@@ -18,7 +18,7 @@ EnviroMesh adopts a decoupled, multi-tiered edge architecture designed for indus
          │                          │ (Plain MQTT :1883)
          ▼                          ▼
 ┌─────────────────────────────────────────────────────────┐
-│              RPi 1 — GATEWAY (192.168.1.20)             │
+│              RPi 1 — GATEWAY (10.1.64.221)             │
 │                                                         │
 │  SX1278 SPI Receiver       Local EMQX Broker (:1883)    │
 │           │                          │                  │

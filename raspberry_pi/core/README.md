@@ -54,7 +54,7 @@ raspberry_pi/core/
    ```bash
    ../../scripts/generate_certs.sh
    ```
-   Certificates are automatically placed in `emqx/certs/` with Subject Alternative Names for Core (`192.168.1.5`), Gateway 1 (`192.168.1.20`), and Gateway 2 (`192.168.1.30`).
+   Certificates are automatically placed in `emqx/certs/` with Subject Alternative Names for Core (`192.168.1.5`), Gateway 1 (`10.1.64.221`), and Gateway 2 (`192.168.1.30`).
 3. **Deploy Core Stack**:
    ```bash
    docker compose up -d --build

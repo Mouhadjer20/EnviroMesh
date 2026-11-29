@@ -90,7 +90,7 @@ services:
         condition: service_healthy
     environment:
       GATEWAY_ID: "${GATEWAY_ID:-GW01}"
-      GATEWAY_LAN_IP: "${GATEWAY_LAN_IP:-192.168.1.20}"
+      GATEWAY_LAN_IP: "${GATEWAY_LAN_IP:-10.1.64.221}"
 
       # Local EMQX connection (on Docker network)
       MQTT_LOCAL_HOST: "emqx-local"

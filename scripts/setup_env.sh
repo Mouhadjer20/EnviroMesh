@@ -25,6 +25,9 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 cd "${PROJECT_ROOT}"
 
+# shellcheck source=dc_compat.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dc_compat.sh"
+
 echo -e "${BLUE}${BOLD}======================================================================${NC}"
 echo -e "${BLUE}${BOLD}     EnviroMesh — Raspberry Pi Setup & Installation Service           ${NC}"
 echo -e "${BLUE}${BOLD}======================================================================${NC}"
@@ -52,7 +55,7 @@ done
 echo -e "\n${CYAN}${BOLD}[Step 1/5] Select Deployment Target${NC}"
 echo -e "Which device are you configuring right now?"
 echo -e "  ${BOLD}[1] RPi 2 — Core Server${NC} (Central Broker, TimescaleDB, FastAPI, Dashboard, Nginx)"
-echo -e "  ${BOLD}[2] RPi 1 — Gateway 1${NC}   (GW01 - 192.168.1.20: Field Ingestion Broker, SQLite Queue)"
+echo -e "  ${BOLD}[2] RPi 1 — Gateway 1${NC}   (GW01 - 10.1.64.221: Field Ingestion Broker, SQLite Queue)"
 echo -e "  ${BOLD}[3] RPi 1 — Gateway 2${NC}   (GW02 - 10.1.67.227: Secondary Field Ingestion Broker)"
 echo -e "  ${BOLD}[4] Unified / Single-Device${NC} (Runs both Gateway & Core on this machine — demo/dev)"
 
@@ -114,7 +117,7 @@ set_env_var() {
 # Apply target-specific profile defaults to root .env
 if [ "${TARGET}" = "gw1" ]; then
     set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "GW01"
-    set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "192.168.1.20"
+    set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "10.1.64.221"
     set_env_var "${TARGET_ENV_FILE}" "ENABLE_LORA" "true"
 elif [ "${TARGET}" = "gw2" ]; then
     set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "GW02"
@@ -156,8 +159,8 @@ if [ "${CUSTOMIZE_ENV}" = true ]; then
         custom_gw_id="${custom_gw_id:-GW01}"
         set_env_var "${TARGET_ENV_FILE}" "GATEWAY_ID" "${custom_gw_id}"
 
-        read -r -p "Enter Gateway LAN IP [192.168.1.20]: " custom_gw_ip
-        custom_gw_ip="${custom_gw_ip:-192.168.1.20}"
+        read -r -p "Enter Gateway LAN IP [10.1.64.221]: " custom_gw_ip
+        custom_gw_ip="${custom_gw_ip:-10.1.64.221}"
         set_env_var "${TARGET_ENV_FILE}" "GATEWAY_LAN_IP" "${custom_gw_ip}"
 
         read -r -p "Enter RPi 2 (Core Server) IP address [10.1.66.144]: " custom_core_ip
@@ -213,9 +216,11 @@ echo -e "\n${CYAN}${BOLD}[Step 3/5] Verifying Prerequisites & Hardware Interface
 if command -v docker >/dev/null 2>&1; then
     echo -e "  ✔ Docker is installed: $(command -v docker)"
     if docker compose version >/dev/null 2>&1; then
-        echo -e "  ✔ Docker Compose is available: $(docker compose version --short)"
+        echo -e "  ✔ Docker Compose v2 is available: $(docker compose version --short)"
+    elif command -v docker-compose >/dev/null 2>&1; then
+        echo -e "  ✔ Docker Compose v1 (standalone) is available: $(docker-compose version --short 2>/dev/null || docker-compose --version)"
     else
-        echo -e "  ✖ ${RED}Docker Compose plugin not detected.${NC}"
+        echo -e "  ✖ ${RED}Docker Compose not detected (neither plugin nor standalone).${NC}"
     fi
 else
     echo -e "  ✖ ${RED}Docker is not installed! Please install Docker Engine first.${NC}"
@@ -299,7 +304,7 @@ if [ "${AUTO_START}" = true ]; then
 
     elif [ "${TARGET}" = "core" ]; then
         cd "${PROJECT_ROOT}/raspberry_pi/core"
-        docker compose up -d --build
+        dc up -d --build
         echo -e "\n${YELLOW}Provisioning EMQX authentication users...${NC}"
         sleep 5
         bash "${SCRIPT_DIR}/init_emqx_auth.sh" || true
@@ -310,7 +315,7 @@ if [ "${AUTO_START}" = true ]; then
 
     elif [ "${TARGET}" = "gateway" ] || [ "${TARGET}" = "gw1" ] || [ "${TARGET}" = "gw2" ]; then
         cd "${PROJECT_ROOT}/raspberry_pi/gateway"
-        docker compose up -d --build
+        dc up -d --build
         echo -e "\n${YELLOW}Provisioning EMQX authentication users...${NC}"
         sleep 5
         bash "${SCRIPT_DIR}/init_emqx_auth.sh" || true
@@ -327,8 +332,8 @@ else
     if [ "${TARGET}" = "unified" ]; then
         echo -e "  ${CYAN}./scripts/docker_control.sh start${NC}"
     elif [ "${TARGET}" = "core" ]; then
-        echo -e "  ${CYAN}cd raspberry_pi/core && docker compose up -d${NC}"
+        echo -e "  ${CYAN}cd raspberry_pi/core && dc up -d${NC}"
     elif [ "${TARGET}" = "gateway" ] || [ "${TARGET}" = "gw1" ] || [ "${TARGET}" = "gw2" ]; then
-        echo -e "  ${CYAN}cd raspberry_pi/gateway && docker compose up -d${NC}"
+        echo -e "  ${CYAN}cd raspberry_pi/gateway && dc up -d${NC}"
     fi
 fi

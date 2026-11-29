@@ -45,11 +45,11 @@ raspberry_pi/gateway/
 
 EnviroMesh supports deploying either a single gateway or multiple redundant gateways across different LAN segments.
 
-### Option A: Deploying Gateway 1 (GW01 — 192.168.1.20)
+### Option A: Deploying Gateway 1 (GW01 — 10.1.64.221)
 Configure in root `.env` (or run `./install.sh --gw1`):
 ```bash
 GATEWAY_ID=GW01
-GATEWAY_LAN_IP=192.168.1.20
+GATEWAY_LAN_IP=10.1.64.221
 ENABLE_LORA=true
 ```
 Then start the stack:

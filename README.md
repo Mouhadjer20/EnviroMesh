@@ -25,7 +25,7 @@
   - [7. Environment Configuration: Global Main vs Divided Partition `.env`](#7-environment-configuration-global-main-vs-divided-partition-env)
   - [8. Security Switch: Turn MQTT Auth \& TLS ON / OFF ("Button Toggle")](#8-security-switch-turn-mqtt-auth--tls-on--off-button-toggle)
   - [9. RPi 1 Field Gateway Setup \& Operation (GW01 \& GW02)](#9-rpi-1-field-gateway-setup--operation-gw01--gw02)
-    - [Gateway 1 (`GW01` — `192.168.1.20`)](#gateway-1-gw01--192168120)
+    - [Gateway 1 (`GW01` — `10.1.64.221`)](#gateway-1-gw01--192168120)
     - [Gateway 2 (`GW02` — `192.168.1.30` — Wi-Fi Only, LoRa Disabled)](#gateway-2-gw02--192168130--wi-fi-only-lora-disabled)
     - [Local Multi-Gateway Simulation (Dual-Gateway)](#local-multi-gateway-simulation-dual-gateway)
     - [Gateway Configuration Reference (`.env`)](#gateway-configuration-reference-env)
@@ -90,7 +90,7 @@ The platform is designed to scale across multiple edge field gateways reporting 
 
 ### Field Edge Gateways
 EnviroMesh supports multiple distributed gateways across different physical locations or network subnets:
-- **RPi 1 / Gateway 1 (`GW01` — `192.168.1.20`)**: Primary edge gateway.
+- **RPi 1 / Gateway 1 (`GW01` — `10.1.64.221`)**: Primary edge gateway.
 - **RPi 1 / Gateway 2 (`GW02` — `192.168.1.30`)**: Secondary edge gateway for expanded warehouse coverage.
 - **LoRa Receiver**: Direct SPI communication with the SX1278 RA-02 transceiver at 433 MHz.
 - **Local EMQX Broker**: Lightweight MQTT 5.x broker listening on port 1883 for local Wi-Fi ESP32 nodes. Dashboard bound to `0.0.0.0:18083` for full LAN administration.
@@ -123,7 +123,7 @@ EnviroMesh supports multiple distributed gateways across different physical loca
                 │ 433 MHz RF               │ Wi-Fi MQTT (:1883)
                 ▼                          ▼
 ┌──────────────────────────────────────────────────────────┐
-│              RPi 1: GATEWAY (192.168.1.20)               │
+│              RPi 1: GATEWAY (10.1.64.221)               │
 │                                                          │
 │   SX1278 SPI Receiver       Local EMQX Broker (:1883)    │
 │            │                             │               │
@@ -216,7 +216,7 @@ EnviroMesh supports multiple distributed gateways across different physical loca
 
 | Host            | Service            | Port  | Protocol | Binding / Scope  | Purpose                                         |
 | --------------- | ------------------ | ----- | -------- | ---------------- | ----------------------------------------------- |
-| **RPi 1 (GW1)** | Local EMQX         | 1883  | TCP      | `0.0.0.0` (LAN)  | Ingestion from Wi-Fi ESP32 nodes (192.168.1.20) |
+| **RPi 1 (GW1)** | Local EMQX         | 1883  | TCP      | `0.0.0.0` (LAN)  | Ingestion from Wi-Fi ESP32 nodes (10.1.64.221) |
 | **RPi 1 (GW1)** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Gateway 1 broker web administration             |
 | **RPi 1 (GW2)** | Local EMQX         | 1883  | TCP      | `0.0.0.0` (LAN)  | Ingestion from Wi-Fi ESP32 nodes (192.168.1.30) |
 | **RPi 1 (GW2)** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Gateway 2 broker web administration             |
@@ -307,7 +307,7 @@ When Authentication is **ON**:
 
 The gateway directory (`raspberry_pi/gateway/`) provides an independent deployment unit for RPi 1.
 
-### Gateway 1 (`GW01` — `192.168.1.20`)
+### Gateway 1 (`GW01` — `10.1.64.221`)
 ```bash
 cp raspberry_pi/gateway/.env.gw1.example raspberry_pi/gateway/.env
 cd raspberry_pi/gateway && docker compose up -d
@@ -330,7 +330,7 @@ docker compose --profile dual-gateway up -d
 ```bash
 # Gateway Identity (GW01 for Gateway 1, GW02 for Gateway 2)
 GATEWAY_ID=GW01
-GATEWAY_LAN_IP=192.168.1.20
+GATEWAY_LAN_IP=10.1.64.221
 
 # Security Toggle
 MQTT_AUTH_ENABLED=true
@@ -389,7 +389,7 @@ POSTGRES_USER=enviromesh_app
 POSTGRES_PASSWORD=enviromesh_secret_db_pass
 
 CORE_LAN_IP=192.168.1.5
-GATEWAY_1_LAN_IP=192.168.1.20
+GATEWAY_1_LAN_IP=10.1.64.221
 GATEWAY_2_LAN_IP=192.168.1.30
 ```
 
@@ -433,7 +433,7 @@ CREATE INDEX IF NOT EXISTS idx_queue_attempts ON queue (attempts, created_at);
 Inter-Pi communication requires a custom root Certificate Authority (CA) and an X.509 server certificate for RPi 2.
 
 ### Automated Generation (Recommended)
-`install.sh` and `./scripts/generate_certs.sh` automatically provision all required certificates, directories (`certs/`, `raspberry_pi/gateway/certs/`, `raspberry_pi/core/emqx/certs/`), and Subject Alternative Names (SANs) for Core (`192.168.1.5`), Gateway 1 (`192.168.1.20`), Gateway 2 (`192.168.1.30`), and local addresses:
+`install.sh` and `./scripts/generate_certs.sh` automatically provision all required certificates, directories (`certs/`, `raspberry_pi/gateway/certs/`, `raspberry_pi/core/emqx/certs/`), and Subject Alternative Names (SANs) for Core (`192.168.1.5`), Gateway 1 (`10.1.64.221`), Gateway 2 (`192.168.1.30`), and local addresses:
 
 ```bash
 # Run one-command certificate generation
@@ -451,8 +451,8 @@ This creates:
 ### Manual Multi-Pi Certificate Transfer (Distributed Physical Hardware)
 If Gateway 1 and Gateway 2 are on separate physical Raspberry Pis:
 ```bash
-# Copy CA certificate from RPi 2 to Gateway 1 (192.168.1.20)
-scp raspberry_pi/core/emqx/certs/ca.crt pi@192.168.1.20:/home/pi/enviromesh/raspberry_pi/gateway/certs/core-ca.crt
+# Copy CA certificate from RPi 2 to Gateway 1 (10.1.64.221)
+scp raspberry_pi/core/emqx/certs/ca.crt pi@10.1.64.221:/home/pi/enviromesh/raspberry_pi/gateway/certs/core-ca.crt
 
 # Copy CA certificate from RPi 2 to Gateway 2 (192.168.1.30)
 scp raspberry_pi/core/emqx/certs/ca.crt pi@192.168.1.30:/home/pi/enviromesh/raspberry_pi/gateway/certs/core-ca.crt
@@ -546,7 +546,7 @@ All Wi-Fi nodes must point to RPi 1 Gateway:
 // Example: firmware/nodes/node_g31/src/secrets.h
 #define WIFI_SSID        "Warehouse_IoT_2.4G"
 #define WIFI_PASSWORD    "WarehousePassword"
-#define MQTT_BROKER_HOST "192.168.1.20"  // RPi 1 Gateway IP (or localhost in single-device testing)
+#define MQTT_BROKER_HOST "10.1.64.221"  // RPi 1 Gateway IP (or localhost in single-device testing)
 #define MQTT_PORT        1883
 #define MQTT_USERNAME    "g31"
 #define MQTT_PASSWORD    "DevicePasswordG31"
@@ -560,7 +560,7 @@ For LoRa nodes (`node_g11`, `node_g41`), verify that the RF frequency is `433E6`
 
 1. **Firewall Rules (UFW)**:
    - On RPi 1: Allow TCP port 1883 from the LAN; keep port 18083 restricted to localhost.
-   - On RPi 2: Allow TCP port 8080 (Web) from LAN; allow port 8883 (TLS) only from RPi 1 (`192.168.1.20`).
+   - On RPi 2: Allow TCP port 8080 (Web) from LAN; allow port 8883 (TLS) only from RPi 1 (`10.1.64.221`).
 2. **Database Isolation**: PostgreSQL port `5432` has no host port bindings. Only containers in the internal Docker bridge network can communicate with the database.
 3. **Secret Isolation**: Real secrets are kept strictly in `.env` files with `chmod 600` and are ignored in `.gitignore`.
 4. **JWT Authentication & Role-Based Access Control**:

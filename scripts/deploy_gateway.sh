@@ -11,6 +11,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATEWAY_DIR="$(cd "${SCRIPT_DIR}/../raspberry_pi/gateway" && pwd)"
 
+# ---------------------------------------------------------------------------
+# Docker Compose compatibility: v2 plugin or v1 standalone.
+# ---------------------------------------------------------------------------
+# shellcheck source=dc_compat.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dc_compat.sh"
+
 echo "=== Deploying EnviroMesh Gateway (RPi 1) ==="
 
 cd "${GATEWAY_DIR}"
@@ -29,12 +35,12 @@ fi
 
 # 3. Pull / Build images
 echo "[1/3] Building and pulling container images..."
-docker compose build
-docker compose pull emqx-local
+dc build
+dc pull emqx-local
 
 # 4. Start containers
 echo "[2/3] Starting Gateway services..."
-docker compose up -d
+dc up -d
 
 # 5. Health verification
 echo "[3/3] Waiting for Gateway services to become healthy..."
@@ -42,7 +48,7 @@ MAX_ATTEMPTS=30
 ATTEMPT=0
 
 while [[ $ATTEMPT -lt $MAX_ATTEMPTS ]]; do
-    STATUS=$(docker compose ps emqx-local --format json 2>/dev/null | grep -o '"Health":"[^"]*"' | cut -d'"' -f4 || echo "starting")
+    STATUS=$(dc ps emqx-local --format json 2>/dev/null | grep -o '"Health":"[^"]*"' | cut -d'"' -f4 || echo "starting")
     if [[ "$STATUS" == "healthy" ]]; then
         echo "  -> emqx-local is healthy."
         break
@@ -58,8 +64,8 @@ fi
 
 echo ""
 echo "=== Gateway Deployment Complete ==="
-docker compose ps
+dc ps
 echo ""
-echo "To monitor logs: docker compose logs -f gateway"
+echo "To monitor logs: dc logs -f gateway"
 echo "To check health: python3 ${SCRIPT_DIR}/check_gateway_health.py"
 
