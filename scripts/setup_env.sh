@@ -255,12 +255,17 @@ fi
 # ------------------------------------------------------------------------------
 echo -e "\n${CYAN}${BOLD}[Step 4/5] Preparing Directories, Permissions & Python Dependencies${NC}"
 
-# Ensure directories exist (including root certs/)
-mkdir -p certs raspberry_pi/gateway/certs raspberry_pi/gateway/data raspberry_pi/gateway/emqx
-mkdir -p raspberry_pi/core/emqx/certs raspberry_pi/core/backend/services raspberry_pi/core/backend/routes
-mkdir -p raspberry_pi/core/backend/services raspberry_pi/core/backend/routes
-mkdir -p raspberry_pi/core/dashboard raspberry_pi/core/database/migrations raspberry_pi/core/database/seeds
-mkdir -p firmware/nodes/node_g11/src firmware/nodes/node_g41/src firmware/nodes/node_g31/src firmware/nodes/node_g51/src firmware/nodes/node_g61_servo/src
+# Ensure directories exist based on target role
+mkdir -p certs
+if [ "${TARGET}" = "core" ] || [ "${TARGET}" = "unified" ]; then
+    mkdir -p raspberry_pi/core/emqx/certs raspberry_pi/core/backend/services raspberry_pi/core/backend/routes
+    mkdir -p raspberry_pi/core/dashboard raspberry_pi/core/database/migrations raspberry_pi/core/database/seeds
+fi
+
+if [ "${TARGET}" = "gw1" ] || [ "${TARGET}" = "gw2" ] || [ "${TARGET}" = "gateway" ] || [ "${TARGET}" = "unified" ]; then
+    mkdir -p raspberry_pi/gateway/certs raspberry_pi/gateway/data raspberry_pi/gateway/emqx
+    mkdir -p firmware/nodes/node_g11/src firmware/nodes/node_g41/src firmware/nodes/node_g31/src firmware/nodes/node_g51/src firmware/nodes/node_g61_servo/src
+fi
 
 # Set executable flags
 chmod +x scripts/*.sh 2>/dev/null || true
@@ -307,7 +312,7 @@ if [ "${AUTO_START}" = true ]; then
         dc up -d --build
         echo -e "\n${YELLOW}Provisioning EMQX authentication users...${NC}"
         sleep 5
-        bash "${SCRIPT_DIR}/init_emqx_auth.sh" || true
+        bash "${SCRIPT_DIR}/init_emqx_auth.sh" core || true
         cd "${PROJECT_ROOT}"
         echo -e "\n${GREEN}✔ Core stack started!${NC}"
         echo -e "  Web Dashboard: ${BLUE}http://localhost:${WEB_PORT:-8080}${NC}"
@@ -318,14 +323,20 @@ if [ "${AUTO_START}" = true ]; then
         dc up -d --build
         echo -e "\n${YELLOW}Provisioning EMQX authentication users...${NC}"
         sleep 5
-        bash "${SCRIPT_DIR}/init_emqx_auth.sh" || true
+        bash "${SCRIPT_DIR}/init_emqx_auth.sh" gateway || true
         cd "${PROJECT_ROOT}"
         echo -e "\n${GREEN}✔ Gateway stack started!${NC}"
         echo -e "  Local Ingestion MQTT: ${BLUE}0.0.0.0:${MQTT_LOCAL_PORT:-1883}${NC}"
     fi
 
     echo -e "\nTo check service health at any time, run:"
-    echo -e "  ${CYAN}python3 scripts/check_health.py${NC}"
+    if [ "${TARGET}" = "core" ]; then
+        echo -e "  ${CYAN}python3 scripts/check_core_health.py${NC}"
+    elif [ "${TARGET}" = "gw1" ] || [ "${TARGET}" = "gw2" ] || [ "${TARGET}" = "gateway" ]; then
+        echo -e "  ${CYAN}python3 scripts/check_gateway_health.py${NC}"
+    else
+        echo -e "  ${CYAN}python3 scripts/check_health.py${NC}"
+    fi
 else
     echo -e "\n${GREEN}✔ Setup complete!${NC}"
     echo -e "To start services manually when ready:"

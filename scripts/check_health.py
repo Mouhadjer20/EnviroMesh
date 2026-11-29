@@ -84,11 +84,17 @@ def check_http(url: str, timeout: float = 4.0) -> tuple[bool, str]:
 
 
 def check_timescaledb_docker(dbname: str, user: str) -> tuple[bool, str]:
-    """Run pg_isready inside the TimescaleDB container via docker exec.
-
-    This avoids any host-port conflicts with a locally installed PostgreSQL.
-    """
+    """Run pg_isready inside the TimescaleDB container via docker exec."""
     try:
+        # Check if timescaledb container exists first
+        inspect_res = subprocess.run(
+            ["docker", "inspect", "enviromesh-timescaledb"],
+            capture_output=True,
+            timeout=3,
+        )
+        if inspect_res.returncode != 0:
+            return True, "N/A (TimescaleDB runs on Core RPi 2 only)"
+
         result = subprocess.run(
             [
                 "docker", "exec", "enviromesh-timescaledb",
