@@ -87,7 +87,7 @@ def main():
     print(f"[*] SQLite Offline Queue:               {q_status}")
 
     # 5. Core RPi 2 Reachability
-    core_host = os.getenv("MQTT_CORE_HOST", "192.168.1.5")
+    core_host = os.getenv("MQTT_CORE_HOST", "10.1.66.144")
     core_port = int(os.getenv("MQTT_CORE_PORT", "8883"))
     core_reachable = check_port(core_host, core_port)
     print(f"[*] Core RPi 2 TLS Port ({core_host}:{core_port}): {'REACHABLE' if core_reachable else 'UNREACHABLE'}")

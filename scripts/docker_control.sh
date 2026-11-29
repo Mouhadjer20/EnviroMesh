@@ -109,7 +109,7 @@ cmd_start() {
     echo -e "  • Gateway Local EMQX:        ${BLUE}localhost:1883${NC} (Field nodes & simulator)"
     echo -e "  • Gateway EMQX Dashboard:    ${BLUE}http://localhost:18083${NC} (admin)"
     echo -e "  • Core Central EMQX (TLS):   ${BLUE}localhost:8883${NC}"
-    echo -e "  • Core EMQX Dashboard:       ${BLUE}http://localhost:18084${NC} (admin)"
+    echo -e "  • Core EMQX Dashboard:       ${BLUE}http://localhost:18083${NC} (admin)"
     echo -e "  • Backend Health Endpoint:   ${BLUE}http://localhost:${web_port}/api/health${NC}"
 }
 

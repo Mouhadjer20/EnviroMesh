@@ -73,9 +73,9 @@ openssl req -x509 -new -nodes -key "${CA_KEY}" -sha256 -days 3650 -out "${CA_CRT
 # 2. Generate Server private key and CSR
 openssl genrsa -out "${SERVER_KEY}" 2048 2>/dev/null
 openssl req -new -key "${SERVER_KEY}" -out "${SERVER_CSR}" \
-    -subj "/C=FR/ST=IDF/L=Paris/O=EnviroMesh/CN=192.168.1.5" 2>/dev/null
+    -subj "/C=FR/ST=IDF/L=Paris/O=EnviroMesh/CN=10.1.66.144" 2>/dev/null
 
-# 3. Create SAN extension file covering Core (192.168.1.5), GW1 (.20), GW2 (.30), and local hosts
+# 3. Create SAN extension file covering Core (10.1.66.144, 192.168.1.5), GW2 (10.1.67.227, .30), GW1 (.20), and local hosts
 cat > "${SERVER_EXT}" << 'EOF'
 authorityKeyIdentifier=keyid,issuer
 basicConstraints=CA:FALSE
@@ -84,9 +84,11 @@ subjectAltName = @alt_names
 
 [alt_names]
 IP.1 = 127.0.0.1
-IP.2 = 192.168.1.5
-IP.3 = 192.168.1.20
-IP.4 = 192.168.1.30
+IP.2 = 10.1.66.144
+IP.3 = 10.1.67.227
+IP.4 = 192.168.1.5
+IP.5 = 192.168.1.20
+IP.6 = 192.168.1.30
 DNS.1 = localhost
 DNS.2 = emqx-core
 DNS.3 = emqx-local

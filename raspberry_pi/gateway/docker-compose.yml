@@ -66,8 +66,8 @@ services:
       emqx-local:
         condition: service_healthy
     environment:
-      GATEWAY_ID: "${GATEWAY_ID:-GW01}"
-      GATEWAY_LAN_IP: "${GATEWAY_LAN_IP:-192.168.1.20}"
+      GATEWAY_ID: "${GATEWAY_ID:-GW02}"
+      GATEWAY_LAN_IP: "${GATEWAY_LAN_IP:-10.1.67.227}"
 
       # Local EMQX (within Docker network — use service name)
       MQTT_LOCAL_HOST: "emqx-local"
@@ -76,7 +76,7 @@ services:
       MQTT_LOCAL_PASSWORD: "${MQTT_LOCAL_PASSWORD}"
 
       # Core EMQX on RPi 2 (external host IP)
-      MQTT_CORE_HOST: "${MQTT_CORE_HOST}"
+      MQTT_CORE_HOST: "${MQTT_CORE_HOST:-10.1.66.144}"
       MQTT_CORE_PORT: "${MQTT_CORE_PORT:-8883}"
       MQTT_CORE_USERNAME: "${MQTT_CORE_USERNAME}"
       MQTT_CORE_PASSWORD: "${MQTT_CORE_PASSWORD}"

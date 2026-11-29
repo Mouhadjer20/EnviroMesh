@@ -124,7 +124,7 @@ def main() -> None:
     mqtt_local_port= int(os.getenv("MQTT_LOCAL_PORT",       1883))
     mqtt_tls_port  = int(os.getenv("MQTT_TLS_PORT",         8883))
     emqx_loc_dash  = int(os.getenv("EMQX_LOCAL_DASHBOARD_PORT", 18083))
-    emqx_core_dash = int(os.getenv("EMQX_CORE_DASHBOARD_PORT",  18084))
+    emqx_core_dash = int(os.getenv("EMQX_CORE_DASHBOARD_PORT",  18083))
     db_name        = os.getenv("POSTGRES_DB",   "enviromesh")
     db_user        = os.getenv("POSTGRES_USER", "enviromesh_app")
 

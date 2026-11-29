@@ -659,7 +659,7 @@ Checks:
 - Backend REST API (`/api/health`)
 - Gateway Local EMQX Broker (port 1883)
 - Core Central EMQX TLS Broker (port 8883)
-- Gateway & Core EMQX Web Consoles (ports 18083, 18084)
+- Gateway & Core EMQX Web Consoles (ports 18083, 18083)
 - TimescaleDB database container status
 
 ### Distributed RPi 1 Gateway Verification

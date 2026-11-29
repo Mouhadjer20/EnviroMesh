@@ -126,7 +126,7 @@ Outputs the detected LAN IP and checks:
 - **FastAPI REST API** (`http://localhost:8080/api/health`)
 - **Gateway Local EMQX Broker** (port 1883)
 - **Core Central EMQX Broker** (port 8883)
-- **Gateway & Core Web Consoles** (ports 18083, 18084)
+- **Gateway & Core Web Consoles** (ports 18083, 18083)
 - **TimescaleDB Database** (PostgreSQL container connection)
 
 ---
