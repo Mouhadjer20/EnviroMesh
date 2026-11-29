@@ -55,7 +55,7 @@ services:
       EMQX_AUTHENTICATION__1__BACKEND: built_in_database
       EMQX_AUTHENTICATION__1__ENABLE: "${EMQX_AUTH_ENABLED:-true}"
       EMQX_AUTHORIZATION__NO_MATCH: "${EMQX_ACL_NO_MATCH:-deny}"
-      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-false}"
+      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-true}"
     ports:
       # Standard MQTT port (1883) — ESP32 nodes & simulator connect here
       - "${MQTT_LOCAL_BIND_IP:-0.0.0.0}:${MQTT_LOCAL_PORT:-1883}:1883"
@@ -134,7 +134,7 @@ services:
       dockerfile: Dockerfile
     container_name: enviromesh-gateway-2
     restart: unless-stopped
-    profiles: ["dual-gateway", "all"]
+    profiles: [ "dual-gateway", "all" ]
     depends_on:
       emqx-local:
         condition: service_healthy
@@ -194,7 +194,7 @@ services:
       EMQX_AUTHENTICATION__1__BACKEND: built_in_database
       EMQX_AUTHENTICATION__1__ENABLE: "${EMQX_AUTH_ENABLED:-true}"
       EMQX_AUTHORIZATION__NO_MATCH: "${EMQX_ACL_NO_MATCH:-deny}"
-      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-false}"
+      EMQX_ALLOW_ANONYMOUS: "${EMQX_ALLOW_ANONYMOUS:-true}"
       EMQX_LISTENERS__SSL__DEFAULT__ENABLE: "${MQTT_TLS_ENABLED:-true}"
     ports:
       # MQTT over TLS port

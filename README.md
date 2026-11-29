@@ -11,7 +11,7 @@
   - [1. System Overview](#1-system-overview)
     - [Core Design Philosophy](#core-design-philosophy)
   - [2. Final Architecture](#2-final-architecture)
-    - [RPi 1 — Edge Gateway (`192.168.1.20`)](#rpi-1--edge-gateway-192168120)
+    - [Field Edge Gateways](#field-edge-gateways)
     - [RPi 2 — Central Core (`192.168.1.5`)](#rpi-2--central-core-19216815)
   - [3. Two-Raspberry-Pi Topology Diagram](#3-two-raspberry-pi-topology-diagram)
   - [4. Hardware Inventory \& Pin Assignments](#4-hardware-inventory--pin-assignments)
@@ -22,18 +22,22 @@
       - [Node G61 (Wi-Fi Servo \& Actuator Node)](#node-g61-wi-fi-servo--actuator-node)
   - [5. Network Configuration \& Ports](#5-network-configuration--ports)
   - [6. Data Flow \& Sequence Diagram](#6-data-flow--sequence-diagram)
-  - [7. RPi 1 Gateway Setup \& Operation](#7-rpi-1-gateway-setup--operation)
+  - [7. Environment Configuration: Global Main vs Divided Partition `.env`](#7-environment-configuration-global-main-vs-divided-partition-env)
+  - [8. Security Switch: Turn MQTT Auth \& TLS ON / OFF ("Button Toggle")](#8-security-switch-turn-mqtt-auth--tls-on--off-button-toggle)
+  - [9. RPi 1 Field Gateway Setup \& Operation (GW01 \& GW02)](#9-rpi-1-field-gateway-setup--operation-gw01--gw02)
+    - [Gateway 1 (`GW01` — `192.168.1.20`)](#gateway-1-gw01--192168120)
+    - [Gateway 2 (`GW02` — `192.168.1.30` — Wi-Fi Only, LoRa Disabled)](#gateway-2-gw02--192168130--wi-fi-only-lora-disabled)
+    - [Local Multi-Gateway Simulation (Dual-Gateway)](#local-multi-gateway-simulation-dual-gateway)
+    - [Gateway Configuration Reference (`.env`)](#gateway-configuration-reference-env)
+  - [10. RPi 2 Core Setup \& Operation](#10-rpi-2-core-setup--operation)
     - [Configuration (`.env`)](#configuration-env)
-    - [Starting the Gateway](#starting-the-gateway)
-  - [8. RPi 2 Core Setup \& Operation](#8-rpi-2-core-setup--operation)
-    - [Configuration (`.env`)](#configuration-env-1)
     - [Starting the Core](#starting-the-core)
   - [9. SQLite Queue Design \& Resilience](#9-sqlite-queue-design--resilience)
     - [Schema](#schema)
     - [Durability Guarantees](#durability-guarantees)
-  - [10. TLS Certificate Setup](#10-tls-certificate-setup)
-    - [Step 1: Generate PKI on RPi 2](#step-1-generate-pki-on-rpi-2)
-    - [Step 2: Copy CA Certificate to RPi 1](#step-2-copy-ca-certificate-to-rpi-1)
+  - [11. Automated TLS Certificate Setup \& PKI](#11-automated-tls-certificate-setup--pki)
+    - [Automated Generation (Recommended)](#automated-generation-recommended)
+    - [Manual Multi-Pi Certificate Transfer (Distributed Physical Hardware)](#manual-multi-pi-certificate-transfer-distributed-physical-hardware)
   - [11. EMQX Broker Configurations (RPi 1 \& RPi 2)](#11-emqx-broker-configurations-rpi-1--rpi-2)
     - [Local EMQX (RPi 1) ACL (`raspberry_pi/gateway/emqx/acl.conf`)](#local-emqx-rpi-1-acl-raspberry_pigatewayemqxaclconf)
     - [Central EMQX (RPi 2) ACL (`raspberry_pi/core/emqx/acl.conf`)](#central-emqx-rpi-2-acl-raspberry_picoreemqxaclconf)
@@ -41,14 +45,18 @@
     - [Key Tables](#key-tables)
   - [13. API \& Dashboard](#13-api--dashboard)
     - [Key Endpoints](#key-endpoints)
+    - [Dashboard Pages](#dashboard-pages)
   - [14. ESP32 Firmware Configuration](#14-esp32-firmware-configuration)
   - [15. Security \& Hardening](#15-security--hardening)
   - [16. Deployment Procedures (Step-by-Step)](#16-deployment-procedures-step-by-step)
-    - [Deploying RPi 2 (Core) First](#deploying-rpi-2-core-first)
-    - [Deploying RPi 1 (Gateway)](#deploying-rpi-1-gateway)
+    - [Mode A: Unified Single-Device Deployment (Development, Simulation \& Lab Testing)](#mode-a-unified-single-device-deployment-development-simulation--lab-testing)
+    - [Mode B: Distributed Two-Raspberry-Pi Deployment (Production)](#mode-b-distributed-two-raspberry-pi-deployment-production)
+      - [Deploying RPi 2 (Core) First](#deploying-rpi-2-core-first)
+      - [Deploying RPi 1 (Gateway)](#deploying-rpi-1-gateway)
   - [17. Health Checks \& Verification](#17-health-checks--verification)
-    - [Gateway Verification (on RPi 1)](#gateway-verification-on-rpi-1)
-    - [Core Verification (on RPi 2)](#core-verification-on-rpi-2)
+    - [Unified Single-Device Verification (Same Machine)](#unified-single-device-verification-same-machine)
+    - [Distributed RPi 1 Gateway Verification](#distributed-rpi-1-gateway-verification)
+    - [Distributed RPi 2 Core Verification](#distributed-rpi-2-core-verification)
   - [18. Troubleshooting Guide](#18-troubleshooting-guide)
   - [19. Maintenance \& Operations](#19-maintenance--operations)
     - [Database Backups](#database-backups)
@@ -93,7 +101,7 @@ EnviroMesh supports multiple distributed gateways across different physical loca
 - **Health Monitor**: Periodically tracks queue depth, buffer utilization, and subsystem liveness.
 
 ### RPi 2 — Central Core (`192.168.1.5`)
-- **Central EMQX Broker**: Production MQTT 5.x broker listening on port 8883 (TLS required for Gateway forwarders) and internal port 1883 for local backend subscribers. Dashboard bound to `0.0.0.0:18083` (or `18084` in unified mode).
+- **Central EMQX Broker**: Production MQTT 5.x broker listening on port 8883 (TLS required for Gateway forwarders) and internal port 1883 for local backend subscribers. Dashboard bound to `0.0.0.0:18083` (or `18083` in unified mode).
 - **FastAPI Telemetry Subscriber**: Consumes forwarded telemetry, validates payloads, and manages transactional insertion.
 - **Deduplication Engine**: Enforces at-most-once storage via the `processed_messages` table.
 - **PostgreSQL 16 + TimescaleDB 2.17**: Partitioned time-series database for multi-year telemetry analytics (internal network only; port 5432 is unexposed to LAN).
@@ -134,7 +142,7 @@ EnviroMesh supports multiple distributed gateways across different physical loca
                             │ Mutual / CA Verified
                             ▼
 ┌──────────────────────────────────────────────────────────┐
-│                 RPi 2: CORE (192.168.1.5)               │
+│                 RPi 2: CORE (192.168.1.5)                │
 │                                                          │
 │               Central EMQX Broker (:8883)                │
 │                           │                              │
@@ -206,20 +214,20 @@ EnviroMesh supports multiple distributed gateways across different physical loca
 
 ## 5. Network Configuration & Ports
 
-| Host      | Service            | Port  | Protocol | Binding / Scope  | Purpose                                |
-| --------- | ------------------ | ----- | -------- | ---------------- | -------------------------------------- |
+| Host            | Service            | Port  | Protocol | Binding / Scope  | Purpose                                         |
+| --------------- | ------------------ | ----- | -------- | ---------------- | ----------------------------------------------- |
 | **RPi 1 (GW1)** | Local EMQX         | 1883  | TCP      | `0.0.0.0` (LAN)  | Ingestion from Wi-Fi ESP32 nodes (192.168.1.20) |
-| **RPi 1 (GW1)** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Gateway 1 broker web administration    |
+| **RPi 1 (GW1)** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Gateway 1 broker web administration             |
 | **RPi 1 (GW2)** | Local EMQX         | 1883  | TCP      | `0.0.0.0` (LAN)  | Ingestion from Wi-Fi ESP32 nodes (192.168.1.30) |
-| **RPi 1 (GW2)** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Gateway 2 broker web administration    |
-| **RPi 1** | SSH                | 22    | TCP      | LAN / Management | Linux maintenance                      |
-| **RPi 2** | Central EMQX TLS   | 8883  | TCP/TLS  | `0.0.0.0` (LAN)  | Ingestion from Gateway forwarders      |
-| **RPi 2** | Central EMQX Plain | 1883  | TCP      | `0.0.0.0` (LAN)  | Plain debugging & internal subscriber  |
-| **RPi 2** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Central broker web administration      |
-| **RPi 2** | Nginx Web Server   | 8080  | TCP      | `0.0.0.0` (LAN)  | React Dashboard & REST API access      |
-| **RPi 2** | FastAPI Backend    | 8000  | TCP      | Docker Network   | REST API & WebSockets (Internal)       |
-| **RPi 2** | TimescaleDB        | 5432  | TCP      | Docker Network   | Relational time-series data (Internal) |
-| **RPi 2** | SSH                | 22    | TCP      | LAN / Management | Linux maintenance                      |
+| **RPi 1 (GW2)** | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Gateway 2 broker web administration             |
+| **RPi 1**       | SSH                | 22    | TCP      | LAN / Management | Linux maintenance                               |
+| **RPi 2**       | Central EMQX TLS   | 8883  | TCP/TLS  | `0.0.0.0` (LAN)  | Ingestion from Gateway forwarders               |
+| **RPi 2**       | Central EMQX Plain | 1883  | TCP      | `0.0.0.0` (LAN)  | Plain debugging & internal subscriber           |
+| **RPi 2**       | EMQX Dashboard     | 18083 | TCP      | `0.0.0.0` (LAN)  | Central broker web administration               |
+| **RPi 2**       | Nginx Web Server   | 8080  | TCP      | `0.0.0.0` (LAN)  | React Dashboard & REST API access               |
+| **RPi 2**       | FastAPI Backend    | 8000  | TCP      | Docker Network   | REST API & WebSockets (Internal)                |
+| **RPi 2**       | TimescaleDB        | 5432  | TCP      | Docker Network   | Relational time-series data (Internal)          |
+| **RPi 2**       | SSH                | 22    | TCP      | LAN / Management | Linux maintenance                               |
 
 ---
 
