@@ -4,7 +4,7 @@
 
 - **Transport**: Trusted Wi-Fi LAN (WPA2/WPA3 Enterprise or Personal) or Ethernet switch.
 - **Subnet Example**: `192.168.1.0/24`
-- **RPi 1 (Gateway)**: `192.168.1.20` (DHCP reservation or static)
+- **RPi 1 (Gateway)**: `10.1.64.221` (DHCP reservation or static)
 - **RPi 2 (Core)**: `192.168.1.5` (DHCP reservation or static)
 - **ESP32 Wi-Fi Nodes**: Dynamic IP via DHCP on same subnet.
 
@@ -21,7 +21,7 @@
 | **RPi 1** | 1883  | TCP      | Local EMQX MQTT broker            | ESP32 Wi-Fi nodes (`192.168.1.0/24`) |
 | **RPi 1** | 18083 | TCP      | Local EMQX Dashboard              | Localhost `127.0.0.1` (SSH tunnel)   |
 | **RPi 2** | 22    | TCP      | SSH administration                | Admin workstation                    |
-| **RPi 2** | 8883  | TCP/TLS  | Central EMQX TLS                  | RPi 1 Gateway only (`192.168.1.20`)  |
+| **RPi 2** | 8883  | TCP/TLS  | Central EMQX TLS                  | RPi 1 Gateway only (`10.1.64.221`)  |
 | **RPi 2** | 18083 | TCP      | Central EMQX Dashboard            | Localhost `127.0.0.1` (SSH tunnel)   |
 | **RPi 2** | 8080  | TCP      | Nginx Web Proxy (Dashboard + API) | LAN workstations / browsers          |
 | **RPi 2** | 5432  | TCP      | TimescaleDB                       | **Internal Docker network only**     |
@@ -59,7 +59,7 @@ sudo ufw allow 22/tcp
 sudo ufw allow from 192.168.1.0/24 to any port 8080 proto tcp
 
 # Allow ONLY RPi 1 Gateway to connect to EMQX TLS port 8883
-sudo ufw allow from 192.168.1.20 to any port 8883 proto tcp
+sudo ufw allow from 10.1.64.221 to any port 8883 proto tcp
 
 # Enable firewall
 sudo ufw enable

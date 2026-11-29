@@ -3,7 +3,7 @@
 # EnviroMesh — Automated TLS Certificate Generator
 #
 # Generates self-signed PKI certificates for securing MQTT communication
-# between Gateway 1 (192.168.1.20), Gateway 2 (192.168.1.30), and Core (192.168.1.5).
+# between Gateway 1 (10.1.64.221), Gateway 2 (192.168.1.30), and Core (192.168.1.5).
 #
 # Creates:
 #   - Root CA: ca.crt, ca.key
@@ -87,7 +87,7 @@ IP.1 = 127.0.0.1
 IP.2 = 10.1.66.144
 IP.3 = 10.1.67.227
 IP.4 = 192.168.1.5
-IP.5 = 192.168.1.20
+IP.5 = 10.1.64.221
 IP.6 = 192.168.1.30
 DNS.1 = localhost
 DNS.2 = emqx-core

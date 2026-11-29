@@ -135,7 +135,7 @@ python3 scripts/check_gateway_health.py
 ## 3. Flash & Configure ESP32 Nodes
 
 1. Configure Wi-Fi nodes (`node_g31`, `node_g61_servo`, etc.):
-   - Set `MQTT_BROKER_HOST` / `MQTT_HOST` to RPi 1's IP (`192.168.1.20`).
+   - Set `MQTT_BROKER_HOST` / `MQTT_HOST` to RPi 1's IP (`10.1.64.221`).
    - Set port to `1883`.
    - Set matching credentials.
 2. Power on LoRa nodes (`node_g11`, `node_g41`).

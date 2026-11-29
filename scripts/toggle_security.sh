@@ -21,16 +21,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-# ---------------------------------------------------------------------------
-# Docker Compose compatibility: v2 plugin or v1 standalone.
-# ---------------------------------------------------------------------------
-if docker compose version >/dev/null 2>&1; then
-    DC="docker compose"
-elif command -v docker-compose >/dev/null 2>&1; then
-    DC="docker-compose"
-else
-    DC="docker-compose"
-fi
+# shellcheck source=dc_compat.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dc_compat.sh"
 
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
@@ -171,7 +163,7 @@ set_tls() {
 apply_changes() {
     if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
         echo -e "${BLUE}Restarting running MQTT broker services to apply new configuration...${NC}"
-        $DC restart emqx-local emqx-core gateway 2>/dev/null || true
+        dc restart emqx-local emqx-core gateway 2>/dev/null || true
         echo -e "${GREEN}✔ Services updated.${NC}"
     else
         echo -e "${YELLOW}Notice: Docker is not running. Changes will apply on next startup.${NC}"

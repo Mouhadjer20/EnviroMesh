@@ -9,8 +9,8 @@
 #define WIFI_SSID         "REPLACE_WITH_WIFI_SSID"
 #define WIFI_PASSWORD     "REPLACE_WITH_WIFI_PASSWORD"
 
-// MQTT broker settings (RPi 1 Gateway IP on local LAN, e.g., 192.168.1.20 or localhost)
-#define MQTT_BROKER_HOST  "192.168.1.20"
+// MQTT broker settings (RPi 1 Gateway IP on local LAN, e.g., 10.1.64.221 or localhost)
+#define MQTT_BROKER_HOST  "10.1.64.221"
 #define MQTT_PORT         1883
 #define MQTT_USERNAME     "g51"
 #define MQTT_PASSWORD     "REPLACE_WITH_G51_PASSWORD"

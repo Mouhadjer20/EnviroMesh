@@ -60,5 +60,5 @@ A guide to resolving common issues in the EnviroMesh Two-Raspberry-Pi deployment
 
 ### Issue: ESP32 node continuously reboots or cannot connect to MQTT
 - **Cause**: Node is trying to connect to RPi 2 instead of RPi 1, or client isolation is active on the router.
-- **Fix**: Verify `secrets.h` points to RPi 1 (`192.168.1.20`) on port `1883`. Disable AP isolation on the Wi-Fi router.
+- **Fix**: Verify `secrets.h` points to RPi 1 (`10.1.64.221`) on port `1883`. Disable AP isolation on the Wi-Fi router.
 

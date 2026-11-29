@@ -17,17 +17,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 # ---------------------------------------------------------------------------
-# Docker Compose compatibility: support both v2 plugin (docker compose) and
-# v1 standalone binary (docker-compose), whichever is installed on this host.
+# Docker Compose compatibility: v2 plugin or v1 standalone.
 # ---------------------------------------------------------------------------
-if docker compose version >/dev/null 2>&1; then
-    DC="docker compose"
-elif command -v docker-compose >/dev/null 2>&1; then
-    DC="docker-compose"
-else
-    echo "ERROR: Neither 'docker compose' (v2 plugin) nor 'docker-compose' (v1) found." >&2
-    exit 1
-fi
+# shellcheck source=dc_compat.sh
+source "$(dirname "${BASH_SOURCE[0]}")/dc_compat.sh"
 
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
@@ -84,7 +77,7 @@ cmd_start() {
         bash "${SCRIPT_DIR}/generate_certs.sh" >/dev/null 2>&1 || true
     fi
 
-    $DC up -d --build --remove-orphans
+    dc up -d --build --remove-orphans
 
     # -- Initialize EMQX Authentication ---------------------------------------
     if [ -f "${SCRIPT_DIR}/init_emqx_auth.sh" ]; then
@@ -95,7 +88,7 @@ cmd_start() {
     fi
 
     # -- Health wait ---------------------------------------------------------
-    # $DC up -d returns before containers are fully ready.
+    # dc up -d returns before containers are fully ready.
     # Poll /api/health through Nginx until backend responds (max 60s).
     local web_port="${WEB_PORT:-8080}"
     echo -e "\n${YELLOW}⏳ Waiting for backend to become healthy...${NC}"
@@ -116,7 +109,7 @@ cmd_start() {
     # ------------------------------------------------------------------------
 
     echo -e "\n${GREEN}✔ Unified services started! Current status:${NC}"
-    $DC ps
+    dc ps
     echo -e "\nService endpoints:"
     echo -e "  • Web Dashboard & API Proxy: ${BLUE}http://localhost:${web_port}${NC}"
     echo -e "  • Gateway Local EMQX:        ${BLUE}localhost:1883${NC} (Field nodes & simulator)"
@@ -129,21 +122,21 @@ cmd_start() {
 cmd_stop() {
     check_docker
     echo -e "${YELLOW}Stopping EnviroMesh services...${NC}"
-    $DC down
+    dc down
     echo -e "${GREEN}✔ All services stopped.${NC}"
 }
 
 cmd_restart() {
     check_docker
     echo -e "${BLUE}Restarting EnviroMesh services...${NC}"
-    $DC restart
-    $DC ps
+    dc restart
+    dc ps
 }
 
 cmd_status() {
     check_docker
     echo -e "${BLUE}=== EnviroMesh Container Status ===${NC}"
-    $DC ps -a
+    dc ps -a
 }
 
 cmd_logs() {
@@ -151,17 +144,17 @@ cmd_logs() {
     local target="${1:-}"
     if [ -n "${target}" ]; then
         echo -e "${BLUE}Tailing logs for service: ${target}...${NC}"
-        $DC logs -f "${target}"
+        dc logs -f "${target}"
     else
         echo -e "${BLUE}Tailing logs for all services (Ctrl+C to stop)...${NC}"
-        $DC logs -f --tail=100
+        dc logs -f --tail=100
     fi
 }
 
 cmd_build() {
     check_docker
     echo -e "${BLUE}Building container images...${NC}"
-    $DC build --pull
+    dc build --pull
     echo -e "${GREEN}✔ Build finished.${NC}"
 }
 
@@ -170,7 +163,7 @@ cmd_clean() {
     echo -e "${RED}WARNING: This will stop containers and delete database and EMQX persistent volumes!${NC}"
     read -r -p "Are you sure you want to delete all volumes? [y/N] " response
     if [[ "$response" =~ ^([yY][eE][sS]|[yY])$ ]]; then
-        $DC down -v --remove-orphans
+        dc down -v --remove-orphans
         echo -e "${GREEN}✔ Volumes and containers removed.${NC}"
     else
         echo -e "Clean cancelled."

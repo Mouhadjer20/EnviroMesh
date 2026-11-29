@@ -11,6 +11,9 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATEWAY_DIR="$(cd "${SCRIPT_DIR}/../raspberry_pi/gateway" && pwd)"
 
+# shellcheck source=dc_compat.sh
+source "${SCRIPT_DIR}/dc_compat.sh"
+
 echo "=== EnviroMesh RPi 1 (Gateway) Environment Setup ==="
 
 # 1. Check Docker & Docker Compose
@@ -19,11 +22,9 @@ if ! command -v docker &> /dev/null; then
     echo "ERROR: Docker is not installed. Please install Docker first."
     exit 1
 fi
-if docker compose version &>/dev/null; then
-    DC="docker compose"
+if docker compose version &>/dev/null 2>&1; then
     echo "  -> Docker and Docker Compose v2 plugin are available."
-elif command -v docker-compose &>/dev/null; then
-    DC="docker-compose"
+elif command -v docker-compose &>/dev/null 2>&1; then
     echo "  -> Docker and Docker Compose v1 (standalone) are available."
 else
     echo "ERROR: Docker Compose is not installed (neither v2 plugin nor standalone docker-compose)."
