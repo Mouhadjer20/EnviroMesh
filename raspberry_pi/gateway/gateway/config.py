@@ -11,7 +11,7 @@ import os
 # Gateway identity (GW01 on .20 or GW02 on .30)
 # ---------------------------------------------------------------------------
 GATEWAY_ID: str = os.getenv("GATEWAY_ID", "GW01")
-GATEWAY_LAN_IP: str = os.getenv("GATEWAY_LAN_IP", "10.1.67.227")
+GATEWAY_LAN_IP: str = os.getenv("GATEWAY_LAN_IP", "10.1.64.221")
 
 # Hardware features (Gateway 1 has LoRa SX1278; Gateway 2 is Wi-Fi only)
 ENABLE_LORA: bool = os.getenv("ENABLE_LORA", "true").lower() in ("true", "1", "yes")
